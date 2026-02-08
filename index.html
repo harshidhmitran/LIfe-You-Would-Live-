@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Life You Would Live</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#141e30,#243b55);
+  color:white;
+  margin:0;
+}
+.section{
+  padding:60px 20px;
+  min-height:100vh;
+}
+.container{
+  max-width:1000px;
+  margin:auto;
+}
+h1,h2{ text-align:center; }
+input, select{
+  width:80%;
+  padding:15px;
+  margin:10px auto;
+  display:block;
+  border-radius:8px;
+  border:none;
+  font-size:16px;
+}
+button{
+  padding:15px 35px;
+  margin:20px;
+  border:none;
+  border-radius:8px;
+  background:#00b3b3;
+  color:white;
+  font-size:18px;
+  cursor:pointer;
+}
+button:hover{ background:#009999; }
+.hidden{ display:none; }
+.card{
+  background:white;
+  color:black;
+  padding:25px;
+  margin:20px 0;
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.2);
+}
+.question{
+  background:white;
+  color:black;
+  padding:20px;
+  margin:15px 0;
+  border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="section">
+  <div class="container">
+    <h1>Life You Would Live</h1>
+    <input id="username" placeholder="Enter your name">
+    <div style="text-align:center">
+      <button onclick="startApp()">Start</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 1 -->
+<div id="phase1" class="section hidden">
+  <div class="container">
+    <h2>Phase 1 — About You</h2>
+    <input id="subjects" placeholder="Subjects (comma separated)">
+    <input id="interests" placeholder="Interests (comma separated)">
+    <input id="strengths" placeholder="Strengths (comma separated)">
+    <div style="text-align:center">
+      <button onclick="nextPhase()">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 2 -->
+<div id="phase2" class="section hidden">
+  <div class="container">
+    <h2>Phase 2 — Questions</h2>
+    <div id="questions"></div>
+    <div style="text-align:center">
+      <button onclick="backTo1()">Back</button>
+      <button onclick="analyze()">Analyze</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 3 -->
+<div id="phase3" class="section hidden">
+  <div class="container">
+    <h2>Your Career Dashboard</h2>
+    <div id="dashboard"></div>
+    <div id="results"></div>
+    <div style="text-align:center">
+      <button onclick="backTo2()">Back</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let studentName="", questionsArr=[], answers={};
+
+// 50 subjects simplified with question pools (add more if needed)
+const questionPools={
+ "biology":["Do you enjoy studying living organisms?","Do you like healthcare topics?","Are you interested in surgery?","Do you enjoy studying the brain?","Do you like working with children?"],
+ "computer science":["Do you enjoy coding?","Do you like AI?","Do you enjoy building apps?","Do you like cybersecurity?","Do you enjoy problem-solving?"],
+ "history":["Do you enjoy studying past events?","Do you like research?","Do you enjoy writing?","Do you like culture studies?","Do you enjoy analysis?"],
+ "geography":["Do you like maps?","Do you enjoy climate studies?","Do you like field research?","Do you enjoy environmental topics?","Do you like data analysis?"],
+ "art":["Do you enjoy drawing?","Do you like design?","Do you enjoy creativity?","Do you like digital art?","Do you enjoy visual expression?"]
+};
+
+// Career pool with detailed tags for accurate scoring
+const careerPool=[
+ {title:"Cardiologist",desc:"Heart specialist treating cardiovascular diseases.",skills:["Diagnosis","Surgery","Patient Care"],tags:["biology","heart","surgery"]},
+ {title:"Pediatrician",desc:"Doctor specializing in child healthcare.",skills:["Child Care","Diagnosis","Communication"],tags:["biology","children","care"]},
+ {title:"Neurologist",desc:"Specialist for brain and nervous system.",skills:["Brain Diagnosis","Research","Surgery"],tags:["biology","brain","research"]},
+ {title:"Software Engineer",desc:"Builds apps, websites, and systems.",skills:["Programming","Problem Solving","Teamwork"],tags:["computer science","coding","development"]},
+ {title:"Data Scientist",desc:"Analyzes complex data for insights.",skills:["Statistics","Programming","Analysis"],tags:["computer science","statistics","analysis"]},
+ {title:"Historian",desc:"Researches and writes about history.",skills:["Research","Writing","Analysis"],tags:["history","research","writing"]},
+ {title:"Geographer",desc:"Studies Earth’s physical and human features.",skills:["Mapping","Research","Data Analysis"],tags:["geography","environment","maps"]},
+ {title:"Graphic Designer",desc:"Creates visual designs and branding.",skills:["Creativity","Design Tools","Visual Sense"],tags:["art","design","creativity"]},
+ {title:"UX Designer",desc:"Designs user interfaces and experiences.",skills:["Design Thinking","Prototyping","User Research"],tags:["art","computer science","design"]},
+ {title:"Cybersecurity Specialist",desc:"Protects computer systems and networks.",skills:["Security","Networking","Coding"],tags:["computer science","security","analysis"]}
+];
+
+// Start
+function startApp(){
+ studentName=document.getElementById("username").value.trim();
+ if(!studentName){alert("Enter your name"); return;}
+ login.classList.add("hidden");
+ phase1.classList.remove("hidden");
+}
+
+// Phase1 -> Phase2
+function nextPhase(){
+ if(!subjects.value||!interests.value||!strengths.value){alert("Fill all fields");return;}
+ phase1.classList.add("hidden");
+ phase2.classList.remove("hidden");
+ loadQuestions();
+}
+
+// Load questions dynamically based on subjects
+function loadQuestions(){
+ let subs=subjects.value.toLowerCase().split(/\s*,\s*/);
+ questionsArr=[];
+ subs.forEach(s=>{
+  if(questionPools[s]){
+   let q=[...questionPools[s]].sort(()=>0.5-Math.random());
+   questionsArr.push(...q.slice(0,2));
+  }
+ });
+ questionsArr=[...new Set(questionsArr)].slice(0,10);
+ let html="";
+ questionsArr.forEach((q,i)=>{
+  html+=`<div class="question">${i+1}. ${q}<br>
+  <select id="q${i}"><option>Yes</option><option>No</option></select></div>`;
+ });
+ questions.innerHTML=html;
+}
+
+// Analyze and score careers
+function analyze(){
+ phase2.classList.add("hidden");
+ phase3.classList.remove("hidden");
+
+ let subs=subjects.value.toLowerCase().split(/\s*,\s*/);
+ let ints=interests.value.toLowerCase().split(/\s*,\s*/);
+ let strs=strengths.value.toLowerCase().split(/\s*,\s*/);
+
+ answers={};
+ questionsArr.forEach((q,i)=>answers[q]=document.getElementById(`q${i}`).value);
+
+ let scored=careerPool.map(c=>{
+  let score=0;
+  c.tags.forEach(tag=>{
+   if(subs.includes(tag)) score+=2;
+   if(ints.includes(tag)) score+=1.5;
+   if(strs.includes(tag)) score+=1;
+   // Check answers for specialized fields
+   questionsArr.forEach(q=>{
+    if(answers[q]=="Yes" && c.tags.some(t=>q.toLowerCase().includes(t))) score+=2;
+   });
+  });
+  return {...c,score};
+ }).sort((a,b)=>b.score-a.score);
+
+ // Pick top 5, randomize ties
+ let topScore= scored.length>0 ? scored[0].score : 0;
+ let topCareers = scored.filter(c=>c.score>0);
+ if(topCareers.length>5) topCareers=topCareers.slice(0,5);
+
+ // Dashboard
+ dashboard.innerHTML=`<div class="card"><b>Name:</b> ${studentName}<br>
+ <b>Subjects:</b> ${subjects.value}<br>
+ <b>Interests:</b> ${interests.value}<br>
+ <b>Strengths:</b> ${strengths.value}</div>`;
+
+ results.innerHTML=topCareers.map(c=>`
+ <div class="card">
+  <h3>${c.title}</h3>
+  <p>${c.desc}</p>
+  <b>Key Skills:</b> ${c.skills.join(", ")}
+ </div>`).join("");
+}
+
+function backTo1(){ phase2.classList.add("hidden"); phase1.classList.remove("hidden"); }
+function backTo2(){ phase3.classList.add("hidden"); phase2.classList.remove("hidden"); }
+</script>
+</body>
+</html>
